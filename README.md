@@ -24,35 +24,26 @@ This project analyzes a multi-category e-commerce dataset (~5GB) using Apache Sp
 | `spark_only.py`         | Spark-based data processing and visual analysis                             |
 | `hive_only.py`          | HiveQL queries and summary statistics                                       |
 | `ML_RF_Final.py`        | Baseline Random Forest with basic feature engineering                       |
-| `ML_RF_Improved.py`     | Random Forest with advanced feature engineering and hyperparameter tuning   |
-| `ML_Visualization.ipynb`| ROC curve, Confusion Matrix, and metrics visualization                      |
+| `ML_RF_Improved.py`     | 30-minute session purchase forecast with chronological evaluation   |
+| `Big_Data_Visiualize.ipynb`| ROC curve, Confusion Matrix, and metrics visualization                      |
 ---
 
 
 ## Machine Learning
 
-We used classification to predict whether a user action will lead to a purchase.
+The historical baseline classifies the current event. Its previously reported accuracy (~0.65) and ROC AUC (~0.69) do not evaluate the forward-looking task.
 
-- **Model:** Random Forest Classifier (PySpark MLlib)
-- **Features used:** `price`, `brand`, `category`, `hour`, `day_of_week`
-- **Performance Metrics:**
-  - Accuracy: ~0.65
-  - AUC (ROC): ~0.69
-  - Precision, Recall, F1-score calculated
-- **Visuals included:**
-  - Confusion Matrix
-  - ROC Curve
-  - Feature Importance plot
+The revised script scores each view or cart using its price, event type and calendar features. A positive label means the same session records a purchase strictly after that event and within 30 minutes. Several events can precede one purchase. The final seven days form the test period, preserving the observed class proportions. Rows with incomplete follow-up and training rows whose labels reach the test period are excluded. The script prints test prevalence, ROC AUC, PR AUC and confusion counts. Revised scores require a fresh run.
 
 ## How to Run
 
 ### If using GCP:
 1. Upload `.py` files to a GCS bucket
 2. SSH into your Dataproc cluster
-3. Run: `exec(open("your_script.py").read())`
+3. For the forecast run `spark-submit ML_RF_Improved.py` with `ECOMMERCE_CSV` set to the input URI. For the historical scripts run: `exec(open("your_script.py").read())`
 
 ### Locally or on Colab (for ML visualization only):
-1. Open `ML_Visualization.ipynb` in Google Colab
+1. Open `Big_Data_Visiualize.ipynb` in Google Colab
 2. Download prediction results from GCS as CSV (`predictions_output` folder)
 3. Upload CSV file to Colab environment
 4. The notebook computes metrics (accuracy, precision, recall, F1), plots the ROC curve, confusion matrix, and feature importance
